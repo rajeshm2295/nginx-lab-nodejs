@@ -54,6 +54,6 @@ jobs:
               export DOCKER_USERNAME=${{ secrets.DOCKER_USERNAME }}
               docker compose pull
               docker compose up -d --remove-orphans
-              docker compose exec -T nginx nginx -s reload
+              docker compose up -d --force-recreate nginx
               docker image prune -f
             '
