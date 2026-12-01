@@ -37,7 +37,7 @@ jobs:
           push: true
           tags: ${{ secrets.DOCKER_USERNAME }}/devops-lab:latest
 
-  deploy-to-ec2:
+    deploy-to-ec2:
     needs: build-and-push
     runs-on: ubuntu-latest
     steps:
@@ -48,9 +48,12 @@ jobs:
           username: ubuntu
           key: ${{ secrets.EC2_SSH_KEY }}
           script: |
-            cd ~/docker-nginx-lab
-            export DOCKER_USERNAME=${{ secrets.DOCKER_USERNAME }}
-            docker compose pull
-            docker compose up -d --remove-orphans
-            docker compose exec -T nginx nginx -s reload
-            docker image prune -f
+            sudo bash -c '
+              cd /root/docker-nginx-lab
+              git pull
+              export DOCKER_USERNAME=${{ secrets.DOCKER_USERNAME }}
+              docker compose pull
+              docker compose up -d --remove-orphans
+              docker compose exec -T nginx nginx -s reload
+              docker image prune -f
+            '
