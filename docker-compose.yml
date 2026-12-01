@@ -18,3 +18,46 @@ services:
     depends_on:
       - app-blue
       - app-green
+
+  # 1. Collects live CPU, RAM, and Network metrics from every Docker container
+  cadvisor:
+    image: gcr.io/cadvisor/cadvisor:v0.49.1
+    volumes:
+      - /:/rootfs:ro
+      - /var/run:/var/run:ro
+      - /sys:/sys:ro
+      - /var/lib/docker/:/var/lib/docker:ro
+    deploy:
+      resources:
+        limits:
+          memory: 128M
+
+  # 2. Time-series database that scrapes and stores metrics
+  prometheus:
+    image: prom/prometheus:latest
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.retention.time=2h'
+    deploy:
+      resources:
+        limits:
+          memory: 200M
+
+  # 3. Visual dashboard UI for SRE monitoring
+  grafana:
+    image: grafana/grafana:latest
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=devopsadmin
+    depends_on:
+      - prometheus
+    deploy:
+      resources:
+        limits:
+          memory: 200M
