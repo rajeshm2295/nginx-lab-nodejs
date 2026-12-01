@@ -1,11 +1,11 @@
 services:
   app-blue:
-    build: .
+    image: ${DOCKER_USERNAME}/devops-lab:latest
     environment:
       - VERSION=v1-BLUE
 
   app-green:
-    build: .
+    image: ${DOCKER_USERNAME}/devops-lab:latest
     environment:
       - VERSION=v2-GREEN
 
